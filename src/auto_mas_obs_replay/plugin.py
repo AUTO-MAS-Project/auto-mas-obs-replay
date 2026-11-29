@@ -39,23 +39,7 @@ class ObsReplayConfig(PluginConfig):
     Replay: ReplayFields = Field(default_factory=ReplayFields)
 
 
-def _legacy_replay() -> object:
-    return getattr(Config.setting, "Replay", None)
-
-
-def _legacy_values() -> tuple[bool, int, str]:
-    legacy = _legacy_replay()
-    stored_password = getattr(legacy, "__dict__", {}).get("Password")
-    password = (
-        stored_password.ciphertext()
-        if callable(getattr(stored_password, "ciphertext", None))
-        else str(getattr(legacy, "Password", ""))
-    )
-    return (
-        bool(getattr(legacy, "Enabled", False)),
-        int(getattr(legacy, "Port", 4455)),
-        password,
-    )
+_LEGACY_FIELDS = ("Enabled", "Port", "Password")
 
 
 class ObsReplayPlugin(ExtensionPlugin):
@@ -69,19 +53,20 @@ class ObsReplayPlugin(ExtensionPlugin):
     }
 
     async def on_enable(self) -> None:
+        # 宿主旧 Replay 设置有非默认值就搬进插件，然后清回默认值，只交接一次。
+        legacy = Config.setting.Replay
+        defaults = type(legacy)()
+        if all(getattr(legacy, f) == getattr(defaults, f) for f in _LEGACY_FIELDS):
+            return
+        # 落盘口径导出的是密文，搬进插件的加密字段时原样保留、不解密。
+        values = legacy.model_dump(context={"audience": "persist"})
         config = cast(ObsReplayConfig, self.config)
-        enabled, port, password = _legacy_values()
-        target = config.Replay
-        if (
-            target.Enabled is False
-            and target.Port == 4455
-            and target.Password == ""
-            and (enabled or port != 4455 or password)
-        ):
-            target.Enabled = enabled
-            target.Port = port
-            target.Password = password
-            await config.commit()
+        for field in _LEGACY_FIELDS:
+            setattr(config.Replay, field, values[field])
+        await config.commit()
+        for field in _LEGACY_FIELDS:
+            setattr(legacy, field, getattr(defaults, field))
+        await Config.setting.commit()
 
     def failure_video_enabled(self) -> bool:
         config = cast(ObsReplayConfig, self.config)
