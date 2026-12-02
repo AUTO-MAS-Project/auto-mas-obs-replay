@@ -1,0 +1,44 @@
+name: 插件合规检查
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: 构建待检查 wheel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d
+        with:
+          version: "0.12.3"
+          python-version: "3.12"
+      - name: 构建 wheel
+        run: uv build --wheel --out-dir dist
+      - name: 上传待合规检查的 wheel
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: mas-plugin-wheels
+          path: dist/*.whl
+          if-no-files-found: error
+          retention-days: 7
+
+  mas-plugin-compliance:
+    name: MAS 插件合规检查
+    needs: build
+    permissions:
+      contents: read
+    uses: AUTO-MAS-Project/AUTO-MAS/.github/workflows/plugin-compliance-wheel-reusable.yml@793dc74b70c6f4cbe1f48af8c90f7b6086169100
+    with:
+      wheel_artifact_name: mas-plugin-wheels
+      # 固定到已验证的开发规则快照；发行门禁继续独立。
+      host_sha: 1892e6cc0e6c11607f0517e7bec0b655a830b26b
+      enforcement: shadow
+      release_mode: false
