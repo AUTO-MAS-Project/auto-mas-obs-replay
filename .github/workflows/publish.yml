@@ -7,15 +7,53 @@ on:
 
 permissions:
   contents: read
-  id-token: write
 
 jobs:
-  publish:
+  build:
+    name: 构建与校验
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d # v10.0.1
+        with:
+          version: "0.13.13"
+          python-version: "3.12"
       - name: Test compatibility metadata
         run: uv run --no-project --with pytest --with packaging pytest -q
-      - run: uv build
-      - uses: pypa/gh-action-pypi-publish@release/v1
+      - name: Build distributions
+        run: uv build --out-dir dist
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: python-distributions
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 7
+
+  mas-plugin-compliance:
+    name: MAS 插件合规检查
+    needs: build
+    permissions:
+      contents: read
+    uses: AUTO-MAS-Project/AUTO-MAS/.github/workflows/plugin-compliance-wheel-reusable.yml@e1c5d21af21e1b1a183a47beda6f652f3d9dc5e0
+    with:
+      wheel_artifact_name: python-distributions
+      expected_wheels: 1
+      # 固定到已验证的宿主规则快照；市场维护方发布前仍按实际 wheel 独立复跑签发。
+      host_sha: e1c5d21af21e1b1a183a47beda6f652f3d9dc5e0
+      enforcement: enforce-new
+      release_mode: false
+
+  publish:
+    name: 发布到 PyPI
+    needs: [build, mas-plugin-compliance]
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: python-distributions
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

@@ -35,10 +35,11 @@ jobs:
     needs: build
     permissions:
       contents: read
-    uses: AUTO-MAS-Project/AUTO-MAS/.github/workflows/plugin-compliance-wheel-reusable.yml@793dc74b70c6f4cbe1f48af8c90f7b6086169100
+    uses: AUTO-MAS-Project/AUTO-MAS/.github/workflows/plugin-compliance-wheel-reusable.yml@e1c5d21af21e1b1a183a47beda6f652f3d9dc5e0
     with:
       wheel_artifact_name: mas-plugin-wheels
-      # 固定到已验证的开发规则快照；发行门禁继续独立。
-      host_sha: 1892e6cc0e6c11607f0517e7bec0b655a830b26b
-      enforcement: shadow
+      expected_wheels: 1
+      # 固定到已验证的宿主规则快照；市场维护方发布前仍按实际 wheel 独立复跑签发。
+      host_sha: e1c5d21af21e1b1a183a47beda6f652f3d9dc5e0
+      enforcement: enforce-new
       release_mode: false
