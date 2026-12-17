@@ -5,11 +5,11 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "auto-mas-obs-replay"
 version = "0.1.0b3.dev1"
-description = "AUTO-MAS OBS failure replay ExtensionPlugin"
+description = "AUTO-MAS OBS failure replay ToolPlugin"
 readme = "README.md"
 requires-python = ">=3.12"
 license = { file = "LICENSE" }
-dependencies = ["auto_mas_core==5.10.0b2.dev2"]
+dependencies = ["auto_mas_core==5.10.0b2.dev5", "websockets==15.0.1", "pywin32==310; sys_platform == 'win32'"]
 keywords = ["auto-mas-plugin", "auto-mas-id:obs_replay"]
 authors = [{ name = "AUTO-MAS Team" }]
 
@@ -21,4 +21,7 @@ Documentation = "https://doc.auto-mas.top/developer/"
 where = ["src"]
 
 [dependency-groups]
-dev = ["packaging>=24", "pytest>=8"]
+dev = ["packaging>=24", "pytest>=8", "pytest-asyncio>=0.24"]
+
+[tool.setuptools.package-data]
+auto_mas_obs_replay = ["auto_mas_icon.png", "i18n/*.json", "ui/*.json", "ui/*.js", "ui/*.css"]

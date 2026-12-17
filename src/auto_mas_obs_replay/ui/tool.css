@@ -1,0 +1,35 @@
+.obs-replay-tool .obs-replay-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 24px 0 10px;
+}
+
+.obs-replay-tool .obs-replay-title {
+  margin-inline-end: auto;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.obs-replay-tool .obs-replay-result {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.obs-replay-tool .obs-replay-text {
+  flex: 1 1 260px;
+  min-width: 0;
+  user-select: text;
+  cursor: text;
+  overflow-wrap: anywhere;
+}
+
+.obs-replay-tool .obs-replay-path {
+  margin-top: 4px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+  user-select: text;
+}
