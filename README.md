@@ -63,7 +63,7 @@
 
 ## 开发
 
-配套 SDK 为 `auto_mas_core==5.10.0b2.dev5`。使用对应宿主测试环境，把宿主根目录、`plugins/auto_mas_core/src` 和本仓库 `src` 加入 `PYTHONPATH`，运行 `python -m pytest tests`。协议测试在回环地址模拟 OBS，无需启动真实录制。使用 `uv build --wheel` 构建。
+配套 SDK 为 `auto_mas_core==5.10.0b2.dev6`。使用对应宿主测试环境，把宿主根目录、`plugins/auto_mas_core/src` 和本仓库 `src` 加入 `PYTHONPATH`，运行 `python -m pytest tests`。协议测试在回环地址模拟 OBS，无需启动真实录制。使用 `uv build --wheel` 构建。
 
 ## 图标来源
 
