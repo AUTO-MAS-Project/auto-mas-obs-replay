@@ -14,7 +14,7 @@ keywords = ["auto-mas-plugin", "auto-mas-id:obs_replay"]
 authors = [{ name = "AUTO-MAS Team" }]
 
 [project.urls]
-Repository = "https://github.com/AUTO-MAS-Project/auto-mas-obs-replay"
+Repository = "https://github.com/AUTO-MAS-Project/auto-mas-plugin-tool-obs-replay"
 Documentation = "https://doc.auto-mas.top/developer/"
 
 [tool.setuptools.packages.find]
@@ -25,3 +25,6 @@ dev = ["packaging>=24", "pytest>=8", "pytest-asyncio>=0.24"]
 
 [tool.setuptools.package-data]
 auto_mas_obs_replay = ["auto_mas_icon.png", "i18n/*.json", "ui/*.json", "ui/*.js", "ui/*.css"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
