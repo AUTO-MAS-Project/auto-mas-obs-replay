@@ -8,9 +8,10 @@ from unittest.mock import AsyncMock
 import pytest
 import pytest_asyncio
 from auto_mas_core.host.core import Config, I18n
+from websockets.asyncio.server import serve
+
 from auto_mas_obs_replay import client as obs_replay
 from auto_mas_obs_replay import plugin
-from websockets.asyncio.server import serve
 
 
 @pytest_asyncio.fixture(autouse=True)
